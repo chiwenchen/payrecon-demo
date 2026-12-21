@@ -17,6 +17,9 @@ go.work.sum
 .env.*
 !.env.example
 
+# Per-folder bot identity (direnv); reads the token from outside the repo
+.envrc
+
 # Eval results (may contain model output and cost data)
 /eval/results/
 

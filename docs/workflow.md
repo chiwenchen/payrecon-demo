@@ -1,0 +1,97 @@
+# 開發流程與分工
+
+沿用 payrecon v2.1（12/19 定版）的分工，並在最前面加一步：**ticket 細節先寫成文件、經 Ivan review 通過才開發**。
+
+## 角色
+
+**Agent 負責**
+- 列 ticket，把 ticket 細節寫進 `docs/tickets/T-xx.md`（驗收條件用 EARS 格式）。
+- 寫開發 spec，放在 PR description 上半部；依風險分 A/B/C 三級，只畫影響決策的圖。
+- 依 Ivan 的情境表草擬 Go 單元測試和整合情境，先放空的型別和函式，對空實作跑出紅燈。
+- 寫實作到全綠。
+- PR 說明下半部補「實際做法與 spec 的差異」和證據（`go test -race`、`make integration` 先紅後綠、mutation、INV checker）。
+- 開所有 PR（用 bot 帳號）。
+
+**Ivan 負責**
+- 讀票提問，定情境表和不變量定義。
+- 核准各關卡：步驟 0 的 ticket 文件，以及後面四個關卡。
+- 招牌情境的測試由 Ivan 自己逐行改。
+- Review、approve、merge 所有 PR。
+
+## 流程
+
+| 步驟 | 誰做 | 產出 | 通過條件 |
+|---|---|---|---|
+| 0. Ticket 文件 | Agent 寫，Ivan review | `docs/tickets/T-xx.md`（純文件 PR） | Ivan approve 並 merge |
+| 1. Ticket 草稿 | Agent 整理，Ivan 核准 | 開發 PR 建立；Ivan 讀票提問、給情境表與 INV 定義 | Ivan 在 PR 留言核准 |
+| 2. Spec | Agent | PR description 上半部 | Ivan 在 PR 留言核准 |
+| 3. 失敗測試 | Agent 草擬，Ivan 核准 | 測試 commit：空型別與函式 + 測試，跑出紅燈 | Ivan 確認紅的原因是**斷言失敗**，不是編譯或測試資料錯誤；留言記下鎖定的 commit SHA |
+| 4. Merge | Agent 實作，Ivan merge | 實作 commit + PR 下半部的差異與證據 | CI 綠、Ivan approve 並 merge |
+
+> **待 Ivan 決定**：步驟 0 的 ticket 文件已經包含 EARS 驗收條件，跟關卡 1「ticket 草稿」內容重疊。建議：步驟 0 merge 後視為關卡 1 通過，關卡 1 只剩「Ivan 讀票提問、給情境表」。
+
+```mermaid
+flowchart TD
+    s0[Agent 寫 docs/tickets/T-xx.md<br/>開純文件 PR] --> r0{Ivan review<br/>ticket 文件}
+    r0 -- 提問 / 退回 --> s0
+    r0 -- approve + merge --> g1[關卡 1：ticket 草稿<br/>Ivan 讀票提問<br/>定情境表與 INV]
+    g1 --> s2[Agent 開開發 PR<br/>description 上半部寫 spec]
+    s2 --> g2{關卡 2：spec}
+    g2 -- 退回 --> s2
+    g2 -- 核准 --> s3[Agent 依情境表寫測試<br/>空實作跑出紅燈]
+    s3 --> g3{關卡 3：失敗測試<br/>紅的原因是斷言失敗？}
+    g3 -- 不是 / 要改 --> s3
+    g3 -- 是，鎖定 SHA --> s4[Agent 實作到全綠<br/>補差異與證據]
+    s4 --> g4{關卡 4：Ivan review}
+    g4 -- 要改 --> s4
+    g4 -- approve --> m[Ivan merge]
+```
+
+## 規則
+
+- **一張 ticket 一個分支、一個 PR**；前一張 merge、pull main 之後才開下一張，不平行開分支。
+- **鎖定的測試不能在實作中修改**：關卡 3 鎖定後，實作 commit 不能改 `test/scenarios`、`test/integration`、`internal/invariants`，也不能改該 ticket 鎖定的單元測試檔。檢查方式：`git diff <鎖定 SHA>..HEAD -- test/scenarios test/integration internal/invariants` 必須為空。
+- **測試寫錯就開獨立的修測試 PR** 給 Ivan 核准，不在實作 PR 裡改。
+- **PR 一律由 Agent 用 bot 帳號開**；Ivan 負責 review、approve、merge。
+- **Agent 不 merge**，也不 approve。
+- 不設 secrets，不加呼叫外部服務的 workflow；AI 呼叫只在本機手動執行（見 [ai-agent.md](ai-agent.md)）。
+
+## 風險等級
+
+> **待 Ivan 確認**：v2.1 只說分 A/B/C 三級，以下定義是草案。
+
+| 等級 | 什麼情況 | Spec 要寫到什麼程度 | 證據 |
+|---|---|---|---|
+| A | 動到金額、付款或差異狀態、冪等、並發、AI 寫入資料庫的流程 | 完整 spec；狀態圖或序列圖（只畫影響決策的）；列出失敗情境 | `go test -race`、`make integration` 先紅後綠、mutation、INV checker |
+| B | 新功能但不改核心資料的正確性（假 PSP、panel 顯示、eval 工具） | 精簡 spec，必要時一張圖 | `go test -race`、`make integration`（有影響時） |
+| C | 骨架、設定、腳本、文件 | 一段說明 | CI 綠 |
+
+## PR description 格式
+
+```markdown
+## Spec（關卡 2 前寫好）
+- 風險等級：A / B / C
+- 要做什麼、不做什麼（對應 docs/tickets/T-xx.md）
+- 設計與取捨（必要時附圖）
+- 情境表（Ivan 提供）與對應測試
+- 影響的 INV
+
+## 實際做法與 spec 的差異（實作後補）
+- ...
+
+## 證據
+- go test -race：...
+- make integration：先紅（附關卡 3 的輸出）後綠
+- mutation：...
+- INV checker：...
+```
+
+## Commit 與分支
+
+- 分支：`t-xx/<短描述>`，文件 PR 用 `docs/<短描述>`。
+- Commit 訊息以 ticket 開頭，例如 `T-02: idempotent payment creation`。
+- Commit 作者是 bot 帳號（見下一節）。
+
+## Bot 帳號
+
+PR 由 bot 帳號開，Ivan 才能 approve（GitHub 不允許作者 approve 自己的 PR）。bot 只有 Write 權限，不在 ruleset 的 bypass 名單裡。bot 的 token 只存在本機，不進版控。
