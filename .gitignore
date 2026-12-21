@@ -1,0 +1,30 @@
+# Binaries
+/bin/
+*.exe
+*.test
+
+# Coverage and profiling
+*.out
+coverage.*
+*.prof
+
+# Go workspace
+go.work
+go.work.sum
+
+# Local environment (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Eval results (may contain model output and cost data)
+/eval/results/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Temp
+/tmp/
