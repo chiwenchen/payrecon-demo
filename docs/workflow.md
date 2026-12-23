@@ -94,7 +94,11 @@ flowchart TD
 ## Commit 與分支
 
 - 分支：`t-xx/<短描述>`，文件 PR 用 `docs/<短描述>`。
-- Commit 訊息以 ticket 開頭，例如 `T-02: idempotent payment creation`。
+- PR 標題與 commit 訊息格式：`[type][T-xx][category] 標題`，例如 `[feat][T-02][payment] Idempotent payment creation`。
+  - `type`：Conventional Commits 的類型（`feat`、`fix`、`chore`、`docs`、`refactor`、`test`、`ci`、`perf`）。
+  - `T-xx`：對應的 ticket 編號。
+  - `category`：這張票主要改動的方向，讓系統變大後一眼看出改到哪一塊，例如 `database`、`payment`、`recon`、`ai-agent`、`admin`、`ci`。
+  - squash 合併時，main 上的 commit 標題就是 PR 標題。
 - Commit 作者是 bot 帳號（見下一節）。
 
 ## Bot 帳號
