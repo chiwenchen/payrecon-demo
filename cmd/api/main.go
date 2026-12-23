@@ -14,12 +14,15 @@ import (
 
 	"github.com/chiwenchen/payrecon-demo/internal/database"
 	"github.com/chiwenchen/payrecon-demo/internal/httpapi"
+	"github.com/chiwenchen/payrecon-demo/internal/payment"
 	"github.com/chiwenchen/payrecon-demo/migrations"
 )
 
 const (
 	connectRetryEvery = time.Second
 	readHeaderTimeout = 5 * time.Second
+	readTimeout       = 10 * time.Second // whole request, so a slow body cannot hold a connection
+	idleTimeout       = time.Minute
 	shutdownTimeout   = 5 * time.Second
 )
 
@@ -57,8 +60,10 @@ func run(parent context.Context, cfg config, logger *slog.Logger) error {
 
 	server := &http.Server{
 		Addr:              cfg.httpAddr,
-		Handler:           httpapi.NewHandler(&db, logger),
+		Handler:           httpapi.NewHandler(&db, logger, httpapi.WithPayments(payment.NewStore(&db))),
 		ReadHeaderTimeout: readHeaderTimeout,
+		ReadTimeout:       readTimeout,
+		IdleTimeout:       idleTimeout,
 	}
 	go func() {
 		logger.Info("listening", "addr", cfg.httpAddr)

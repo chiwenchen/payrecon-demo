@@ -12,10 +12,16 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-// NewHandler returns the routes of the API.
-func NewHandler(db Pinger, logger *slog.Logger) http.Handler {
+// Option adds routes to the API.
+type Option func(mux *http.ServeMux, logger *slog.Logger)
+
+// NewHandler returns the routes of the API: /healthz plus those of opts.
+func NewHandler(db Pinger, logger *slog.Logger, opts ...Option) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", health(db, logger))
+	for _, opt := range opts {
+		opt(mux, logger)
+	}
 	return mux
 }
 

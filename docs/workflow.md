@@ -69,6 +69,8 @@ flowchart TD
 2. **修改既有表**：新增、修改、刪除了哪些欄位或約束，標出修改前與修改後。
 3. **循序圖**：用 mermaid `sequenceDiagram` 標出每一步寫入哪張表、改了哪些欄位；沒有寫入的步驟也要標明。
 
+從 T-03 開始，資料表的每個欄位都要有「備註」欄，說明這個欄位是做什麼用的，不能留空；ticket 與開發 PR 的 description 都適用。
+
 「新增表」或「修改既有表」沒有內容時寫「無」，不能省略。開發 PR 的 description 也要包含資料變更與循序圖。
 
 ## 規則
@@ -86,6 +88,8 @@ flowchart TD
 - 合併後的遠端分支由每日排程 workflow（`delete-merged-branches.yml`）刪除，最晚隔天清掉；分支在合併後若又有新 commit、或仍被 open PR 使用，就不會刪。main 上的 commit 標題是 PR 標題。
 - 不想讓某個 PR 在 approve 後立刻合併：在 PR 頁面按「Disable auto-merge」，之後再手動合併。workflow 不會在推新 commit 時重新開啟。
 - draft PR 與來自 fork 的 PR 不會開啟 auto-merge。
+- CI 只在 PR 執行，合併後不再跑。之後加入部署時，在部署前對 main 再跑一次 CI，確認合併後的結果沒有壞。
+- 不要求 PR 合併前先跟上最新的 main：開發的人一多，每合併一個 PR，其他 PR 都要更新並重跑 CI，重複更新的次數太多。
 - 不設 secrets，不加呼叫外部服務的 workflow；AI 呼叫只在本機手動執行（見 [ai-agent.md](ai-agent.md)）。
 
 ## 風險等級
