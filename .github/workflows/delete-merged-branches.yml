@@ -32,9 +32,11 @@ jobs:
             if [ "$branch" = "main" ]; then
               continue
             fi
-            current_sha=$(gh api "repos/$REPO/git/ref/heads/$branch" --jq '.object.sha' 2>/dev/null || true)
-            if [ -z "$current_sha" ]; then
-              continue # already deleted
+            if ! current_sha=$(gh api "repos/$REPO/git/ref/heads/$branch" --jq '.object.sha' 2>/dev/null); then
+              continue # branch no longer exists
+            fi
+            if ! [[ "$current_sha" =~ ^[0-9a-f]{40}$ ]]; then
+              continue # no valid commit SHA: treat as already deleted
             fi
             if [ "$current_sha" != "$merged_sha" ]; then
               echo "Keep $branch: has commits after the merged PR"
