@@ -1,0 +1,36 @@
+# payrecon-demo：給 agent 的工作說明
+
+含 AI agent 的支付對帳系統 demo（Go + Postgres + htmx）。目標與架構見 [README.md](README.md)；完整流程見 [docs/workflow.md](docs/workflow.md)，本檔只列最重要的規則。
+
+## 分工
+
+- **Agent**：寫 ticket 文件、spec、失敗測試、實作，以及 PR 下半部的差異與證據。
+- **Ivan**：定情境表與不變量；核准步驟 0 與四個關卡；review、approve、merge 所有 PR。
+
+## PR 規則
+
+- **PR 一律由 bot 帳號 `ivan-chen-bot` 開**。
+- **Ivan 負責 review、approve、merge**。
+- **Agent 不 merge，也不 approve**。main 有 ruleset：必須透過 PR、至少 1 個 approve、新 commit 讓舊 approve 失效、最後一次 push 之後要有 approve、禁止 force push 與刪除，沒有任何人能 bypass。
+- 一張 ticket 一個分支、一個 PR；前一張 merge 並 pull main 之後才開下一張。
+
+## 寫 ticket 之前：有問題先問
+
+寫 `docs/tickets/T-xx.md` 之前，如果已經有需要跟 Ivan 確認的問題，**先問，等回答後再寫**。不要寫完才在文末列「待 Ivan 決定」。撰寫途中發現新問題也一樣，先停下來問。
+
+## 測試與資料
+
+- 關卡 3 鎖定後，實作 PR 不能改 `test/scenarios`、`test/integration`、`internal/invariants` 與該 ticket 鎖定的測試；測試寫錯就開獨立的修測試 PR 給 Ivan 核准。
+- 金額一律 int64 最小單位加幣別，禁止浮點數。
+- agent（AI 審核功能）只建議、不改資料；見 [docs/ai-agent.md](docs/ai-agent.md)。
+
+## 帳號與機密
+
+- 這個資料夾的 git 透過 repo-local credential helper 使用 bot token；gh 透過 `.envrc`（direnv）取得 bot token。在非互動 shell 中要用 `direnv exec . gh ...`，否則會用到 Ivan 本人的帳號。
+- 不印出、不寫入、不 commit 任何 token 內容；`.envrc` 已在 `.gitignore`。
+- 不設 GitHub secrets，不加呼叫外部服務的 workflow；AI 呼叫只在本機手動執行。
+
+## Commit
+
+- 訊息以 ticket 開頭，例如 `T-02: idempotent payment creation`；文件類用 `docs: ...`。
+- 作者是 bot 帳號。
