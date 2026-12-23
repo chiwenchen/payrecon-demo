@@ -86,7 +86,8 @@ flowchart TD
 - 合併後的遠端分支由每日排程 workflow（`delete-merged-branches.yml`）刪除，最晚隔天清掉；分支在合併後若又有新 commit、或仍被 open PR 使用，就不會刪。main 上的 commit 標題是 PR 標題。
 - 不想讓某個 PR 在 approve 後立刻合併：在 PR 頁面按「Disable auto-merge」，之後再手動合併。workflow 不會在推新 commit 時重新開啟。
 - draft PR 與來自 fork 的 PR 不會開啟 auto-merge。
-- CI 只在 PR 執行，合併後不再跑，也不要求分支先跟上最新的 main：目前一次只開一個 PR，不會有衝突。之後加入部署時，在部署前對 main 再跑一次 CI。
+- CI 只在 PR 執行，合併後不再跑。之後加入部署時，在部署前對 main 再跑一次 CI，確認合併後的結果沒有壞。
+- 不要求 PR 合併前先跟上最新的 main：開發的人一多，每合併一個 PR，其他 PR 都要更新並重跑 CI，重複更新的次數太多。
 - 不設 secrets，不加呼叫外部服務的 workflow；AI 呼叫只在本機手動執行（見 [ai-agent.md](ai-agent.md)）。
 
 ## 風險等級
