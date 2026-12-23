@@ -1,6 +1,6 @@
 # 不變量（INV）草案
 
-> **草案，待 Ivan 定案**。依 workflow，不變量由 Ivan 定義；以下是 agent 依舊 payrecon 的設計整理的起點。舊 repo 沒有現成的 INV 編號或 `internal/invariants`，所以全部重新編號。
+> **已由 Ivan 定案**（照草案）。內容由 agent 依舊 payrecon 的設計整理；舊 repo 沒有現成的 INV 編號或 `internal/invariants`，所以全部重新編號。之後新增或修改不變量，一律由 Ivan 決定。
 
 INV checker 放在 `internal/invariants`，每個整合情境跑完後對資料庫逐條檢查，任何一條不成立就讓測試失敗。實作 PR 不能修改這個目錄（見 [workflow.md](workflow.md)）。
 
@@ -22,6 +22,5 @@ INV checker 放在 `internal/invariants`，每個整合情境跑完後對資料�
 |---|---|---|
 | `authorize / capture / refund` 與 `*_unknown` 完整狀態機 | MVP 只有一步請款 | 後續 ticket |
 | Recovery point、lease、worker 接手 | MVP 沒有多步驟流程 | 當機重啟接手 |
-| 409（處理中）與 422（同 key 不同內容）的完整語意 | MVP 用等待加回放，衝突先回 400 | 409/422 |
 | Webhook、outbox、TCC、saga、路由 | 跟對帳 MVP 無關 | 不排入 |
 | 結算報表、手續費、時區截帳 | MVP 只比對金額 | 手續費與多幣別 |
