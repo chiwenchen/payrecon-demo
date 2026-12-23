@@ -15,6 +15,7 @@ INV checker 放在 `internal/invariants`，每個整合情境跑完後對資料�
 | INV-7 | 測試環境中，對帳找到的差異集合等於假 PSP 的標準答案（不多不少） | PR-13 驗證項 | T-04 |
 | INV-8 | 每一筆建議都對應一筆 `status=ok` 的 `ai_calls` 紀錄；每次 provider 呼叫都有紀錄 | 新增 | T-06 |
 | INV-9 | 差異狀態是 `resolved` 時一定有一筆人工決定紀錄；agent 流程不改差異狀態、類別與金額 | 新增 | T-06 |
+| INV-10 | 同一個 `(merchant_id, merchant_order_id)` 最多有一筆未失敗（`pending` 或 `succeeded`）的付款 | 新增 | T-02 |
 
 ## 沒有搬過來的舊設計
 
