@@ -9,7 +9,7 @@
 | 編號 | 標題 | 狀態 | PR | 依賴 | 風險 |
 |---|---|---|---|---|---|
 | [T-01](T-01.md) | 專案骨架、CI、`make up` | 已合併 | [#9](https://github.com/chiwenchen/payrecon-demo/pull/9) | 無 | C |
-| [T-02](T-02.md) | 建立付款與冪等（transaction_id） | 開發中 | — | T-01 | A |
+| [T-02](T-02.md) | 建立付款與冪等（transaction_id） | 開發中 | [#11](https://github.com/chiwenchen/payrecon-demo/pull/11) | T-01 | A |
 | [T-03](T-03.md) | 假 PSP 與結算檔（可注入差異） | 草稿 | — | T-02 | A |
 | [T-04](T-04.md) | 對帳引擎：缺結算、重複、金額不符 | 草稿 | — | T-03 | A |
 | [T-05](T-05.md) | Admin panel：付款、對帳、差異 | 草稿 | — | T-04 | B |
