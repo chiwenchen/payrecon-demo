@@ -16,7 +16,7 @@
 - 讀票提問，定情境表和不變量定義。
 - 核准各關卡：步驟 0 的 ticket 文件，以及後面四個關卡。
 - 招牌情境的測試由 Ivan 自己逐行改。
-- Review、approve、merge 所有 PR。
+- Review、approve 所有 PR；approve 後自動合併（見下方「自動合併」）。
 
 ## 流程
 
@@ -26,7 +26,7 @@
 | 1. Ticket 草稿 | —（步驟 0 的 PR merge 即視為通過） | 開發 PR 建立後，Ivan 讀票提問、給情境表 | 步驟 0 merge |
 | 2. Spec | Agent | PR description 上半部 | Ivan 在 PR 留言核准 |
 | 3. 失敗測試 | Agent 草擬，Ivan 核准 | 測試 commit：空型別與函式 + 測試，跑出紅燈 | Ivan 確認紅的原因是**斷言失敗**，不是編譯或測試資料錯誤；留言記下鎖定的 commit SHA |
-| 4. Merge | Agent 實作，Ivan merge | 實作 commit + PR 下半部的差異與證據 | CI 綠、Ivan approve 並 merge |
+| 4. Merge | Agent 實作，Ivan approve | 實作 commit + PR 下半部的差異與證據 | CI 綠、Ivan approve 後自動合併 |
 
 > 步驟 0 的 ticket 文件已經包含 EARS 驗收條件，所以**步驟 0 merge 即視為關卡 1 通過**；之後關卡 1 只剩「Ivan 讀票提問、給情境表」，不需要再另外核准一次。
 
@@ -44,7 +44,7 @@ flowchart TD
     g3 -- 是，鎖定 SHA --> s4[Agent 實作到全綠<br/>補差異與證據]
     s4 --> g4{關卡 4：Ivan review}
     g4 -- 要改 --> s4
-    g4 -- approve --> m[Ivan merge]
+    g4 -- approve --> m[自動 squash 合併]
 ```
 
 ### 步驟 0 細則：有問題先問，再寫
@@ -59,8 +59,16 @@ flowchart TD
 - **一張 ticket 一個分支、一個 PR**；前一張 merge、pull main 之後才開下一張，不平行開分支。
 - **鎖定的測試不能在實作中修改**：關卡 3 鎖定後，實作 commit 不能改 `test/scenarios`、`test/integration`、`internal/invariants`，也不能改該 ticket 鎖定的單元測試檔。檢查方式：`git diff <鎖定 SHA>..HEAD -- test/scenarios test/integration internal/invariants` 必須為空。
 - **測試寫錯就開獨立的修測試 PR** 給 Ivan 核准，不在實作 PR 裡改。
-- **PR 一律由 Agent 用 bot 帳號開**；Ivan 負責 review、approve、merge。
-- **Agent 不 merge**，也不 approve。
+- **PR 一律由 Agent 用 bot 帳號開**；Ivan 負責 review、approve。
+- **Agent 不執行任何 merge 指令**，也不 approve。
+
+## 自動合併（T-19）
+
+- PR 開啟時，`.github/workflows/auto-merge.yml` 會為它開啟 GitHub 的 auto-merge（squash）。
+- 合併仍然要滿足 main 的 ruleset：至少 1 個 approve、approve 後若有新 commit 要重新 approve、沒有 bypass；CI 加入後也要 CI 通過。所以 **Ivan approve 就等於合併**。
+- 合併後遠端分支自動刪除；main 上的 commit 標題是 PR 標題。
+- 不想讓某個 PR 在 approve 後立刻合併：在 PR 頁面按「Disable auto-merge」，之後再手動合併。workflow 不會在推新 commit 時重新開啟。
+- draft PR 與來自 fork 的 PR 不會開啟 auto-merge。
 - 不設 secrets，不加呼叫外部服務的 workflow；AI 呼叫只在本機手動執行（見 [ai-agent.md](ai-agent.md)）。
 
 ## 風險等級

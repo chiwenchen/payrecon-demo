@@ -46,7 +46,7 @@ flowchart LR
 
 | 編號 | 標題 | 類別 | 狀態 | PR | 依賴 | 風險 |
 |---|---|---|---|---|---|---|
-| [T-19](T-19.md) | Ivan approve 後自動合併（auto-merge） | ci | 草稿 | — | 無 | C |
+| [T-19](T-19.md) | Ivan approve 後自動合併（auto-merge） | ci | 開發中 | [#6](https://github.com/chiwenchen/payrecon-demo/pull/6) | 無 | C |
 
 跟 MVP 的開發順序無關，可以在任何一張 MVP ticket 之前或之間做。
 
