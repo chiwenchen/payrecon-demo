@@ -22,7 +22,7 @@
 
 ## 每張票都要有「資料變更」
 
-`docs/tickets/T-xx.md` 與開發 PR 的 description 都要有這個段落：新增表（欄位、型別、主鍵、唯一約束、索引）、修改既有表（標出前後差異），沒有就寫「無」；並附循序圖，標出每一步寫入哪張表、改了哪些欄位。細則見 [docs/workflow.md](docs/workflow.md)。
+`docs/tickets/T-xx.md` 與開發 PR 的 description 都要有這個段落：新增表（欄位、型別、主鍵、唯一約束、索引）、修改既有表（標出前後差異），沒有就寫「無」；並附循序圖，標出每一步寫入哪張表、改了哪些欄位。從 T-03 開始，每個欄位都要有「備註」說明用途，不能留空。細則見 [docs/workflow.md](docs/workflow.md)。
 
 ## 測試與資料
 
