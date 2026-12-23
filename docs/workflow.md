@@ -66,7 +66,7 @@ flowchart TD
 
 - PR 開啟時，`.github/workflows/auto-merge.yml` 會為它開啟 GitHub 的 auto-merge（squash）。
 - 合併仍然要滿足 main 的 ruleset：至少 1 個 approve、approve 後若有新 commit 要重新 approve、沒有 bypass；CI 加入後也要 CI 通過。所以 **Ivan approve 就等於合併**。
-- 合併後遠端分支自動刪除；main 上的 commit 標題是 PR 標題。
+- 合併後的遠端分支由每日排程 workflow（`delete-merged-branches.yml`）刪除，最晚隔天清掉；分支在合併後若又有新 commit、或仍被 open PR 使用，就不會刪。main 上的 commit 標題是 PR 標題。
 - 不想讓某個 PR 在 approve 後立刻合併：在 PR 頁面按「Disable auto-merge」，之後再手動合併。workflow 不會在推新 commit 時重新開啟。
 - draft PR 與來自 fork 的 PR 不會開啟 auto-merge。
 - 不設 secrets，不加呼叫外部服務的 workflow；AI 呼叫只在本機手動執行（見 [ai-agent.md](ai-agent.md)）。

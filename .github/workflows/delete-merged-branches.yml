@@ -1,0 +1,50 @@
+# T-19: delete head branches of merged PRs.
+# Merges done by auto-merge (enabled with GITHUB_TOKEN) do not trigger GitHub's
+# "automatically delete head branches", so this runs once a day instead.
+# A branch is deleted only if it still points at the merged PR's head commit
+# and no open PR uses it, so later work pushed to a reused name is never lost.
+name: delete-merged-branches
+
+on:
+  schedule:
+    - cron: "17 18 * * *" # 02:17 Asia/Taipei
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete branches of merged PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh pr list --repo "$REPO" --state merged --limit 200 \
+            --json headRefName,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | "\(.headRefName) \(.headRefOid)"' |
+          while read -r branch merged_sha; do
+            if [ "$branch" = "main" ]; then
+              continue
+            fi
+            current_sha=$(gh api "repos/$REPO/git/ref/heads/$branch" --jq '.object.sha' 2>/dev/null || true)
+            if [ -z "$current_sha" ]; then
+              continue # already deleted
+            fi
+            if [ "$current_sha" != "$merged_sha" ]; then
+              echo "Keep $branch: has commits after the merged PR"
+              continue
+            fi
+            open_count=$(gh pr list --repo "$REPO" --state open --head "$branch" --json number --jq 'length')
+            if [ "$open_count" != "0" ]; then
+              echo "Keep $branch: used by an open PR"
+              continue
+            fi
+            echo "Delete $branch"
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$branch"
+          done
