@@ -12,6 +12,8 @@
 - **PR 一律由 bot 帳號 `ivan-chen-bot` 開**。
 - **Ivan 負責 review、approve**。approve（加上 CI 加入後的 CI 通過）後，GitHub 會自動 squash 合併（T-19 的 `.github/workflows/auto-merge.yml`）；合併後的遠端分支由每日排程 workflow 刪除（`delete-merged-branches.yml`）。
 - **Agent 不執行任何 merge 指令，也不 approve**；不要取消或重開 auto-merge。main 有 ruleset：必須透過 PR、至少 1 個 approve、新 commit 讓舊 approve 失效、最後一次 push 之後要有 approve、禁止 force push 與刪除，沒有任何人能 bypass。
+- **開發 PR 先開 draft**，關卡 4 才轉 ready；關卡 2、3 的 Approve 只代表該關卡通過。
+- **CI 紅燈不能合併**：每次推 commit 後檢查 CI，紅燈先修，綠燈才請 Ivan 做最後 review（關卡 3 的紅燈測試除外）。
 - 一張 ticket 一個分支、一個 PR；前一張 merge 並 pull main 之後才開下一張。
 
 ## 寫 ticket 之前：有問題先問
