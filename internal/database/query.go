@@ -8,15 +8,23 @@ import (
 
 // Query runs a query, or fails with ErrNotReady before Connect succeeds.
 func (d *Database) Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error) {
-	return nil, nil // TODO(T-02): implemented after gate 3.
+	pool, err := d.ready()
+	if err != nil {
+		return nil, err
+	}
+	return pool.Query(ctx, sql, args...)
 }
 
 // QueryRow runs a query for one row. Before Connect succeeds, Scan fails with
 // ErrNotReady.
 func (d *Database) QueryRow(ctx context.Context, sql string, args ...any) pgx.Row {
-	return emptyRow{} // TODO(T-02): implemented after gate 3.
+	pool, err := d.ready()
+	if err != nil {
+		return failedRow{err}
+	}
+	return pool.QueryRow(ctx, sql, args...)
 }
 
-type emptyRow struct{}
+type failedRow struct{ err error }
 
-func (emptyRow) Scan(...any) error { return nil }
+func (r failedRow) Scan(...any) error { return r.err }

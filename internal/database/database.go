@@ -76,17 +76,25 @@ func (d *Database) waitForPostgres(ctx context.Context, pool *pgxpool.Pool, retr
 // Ping reports whether the database is ready and answering. Before Connect
 // succeeds the error wraps ErrNotReady and the last connection error.
 func (d *Database) Ping(ctx context.Context) error {
-	d.mu.RLock()
-	pool, lastErr := d.pool, d.lastErr
-	d.mu.RUnlock()
-
-	if pool == nil {
-		if lastErr == nil {
-			return ErrNotReady
-		}
-		return fmt.Errorf("%w: %w", ErrNotReady, lastErr)
+	pool, err := d.ready()
+	if err != nil {
+		return err
 	}
 	return pingWithTimeout(ctx, pool)
+}
+
+// ready returns the pool, or an error that wraps ErrNotReady.
+func (d *Database) ready() (*pgxpool.Pool, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	switch {
+	case d.pool != nil:
+		return d.pool, nil
+	case d.lastErr != nil:
+		return nil, fmt.Errorf("%w: %w", ErrNotReady, d.lastErr)
+	default:
+		return nil, ErrNotReady
+	}
 }
 
 // Close releases the connections. Call it after Connect has returned.
