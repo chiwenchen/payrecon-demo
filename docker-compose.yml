@@ -1,0 +1,23 @@
+name: payrecon-demo
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-payrecon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-payrecon}
+      POSTGRES_DB: ${POSTGRES_DB:-payrecon}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18 images keep data in a versioned folder below this path.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP, so the temporary server used during init does not count.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
