@@ -24,8 +24,8 @@
 |---|---|---|---|
 | 0. Ticket 文件 | Agent 寫，Ivan review | `docs/tickets/T-xx.md`（純文件 PR） | Ivan approve 並 merge |
 | 1. Ticket 草稿 | —（步驟 0 的 PR merge 即視為通過） | 開發 PR 建立後，Ivan 讀票提問、給情境表 | 步驟 0 merge |
-| 2. Spec | Agent | PR description 上半部 | Ivan 在 PR 留言核准 |
-| 3. 失敗測試 | Agent 草擬，Ivan 核准 | 測試 commit：空型別與函式 + 測試，跑出紅燈 | Ivan 確認紅的原因是**斷言失敗**，不是編譯或測試資料錯誤；留言記下鎖定的 commit SHA |
+| 2. Spec | Agent | PR description 上半部（draft PR） | Ivan 在 draft PR 上按 Approve |
+| 3. 失敗測試 | Agent 草擬，Ivan 核准 | 測試 commit：空型別與函式 + 測試，跑出紅燈 | Ivan 確認紅的原因是**斷言失敗**，不是編譯或測試資料錯誤，在 draft PR 上按 Approve；agent 留言記下鎖定的 commit SHA |
 | 4. Merge | Agent 實作，Ivan approve | 實作 commit + PR 下半部的差異與證據 | CI 綠、Ivan approve 後自動合併 |
 
 > 步驟 0 的 ticket 文件已經包含 EARS 驗收條件，所以**步驟 0 merge 即視為關卡 1 通過**；之後關卡 1 只剩「Ivan 讀票提問、給情境表」，不需要再另外核准一次。
@@ -46,6 +46,13 @@ flowchart TD
     g4 -- 要改 --> s4
     g4 -- approve --> m[自動 squash 合併]
 ```
+
+### Draft PR 與 CI
+
+- 開發 PR 先開成 **draft**，到關卡 4 才轉為 ready for review。draft 不會開啟 auto-merge，所以 Ivan 在關卡 2、3 按 Approve 不會合併。
+- Ivan 的 Approve 對應當時等待核准的關卡；在對話中說同意也算。之後推新 commit，舊的 approve 會失效，關卡 4 一定要重新 approve。
+- **CI 紅燈不能合併**。每次推 commit 後 agent 都要檢查 CI；紅燈先修，綠燈才轉 ready、請 Ivan 做關卡 4 的 review。
+- 唯一例外是關卡 3：只有測試、還沒有實作，CI 紅燈是預期的，Ivan 確認的是紅的原因。
 
 ### 步驟 0 細則：有問題先問，再寫
 
