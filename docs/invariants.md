@@ -13,8 +13,8 @@
 |---|---|---|---|---|
 | INV-1 | 金額一律存 int64 最小單位加幣別；金額大於 0；幣別在支援清單內；不同幣別不能相加；任何路徑不用浮點數 | 資料庫約束 + 單元測試 | PR-1 Money | T-02 |
 | INV-2 | 同一個 `(merchant_id, merchant_order_id)` 最多對應一筆付款，包含失敗的付款 | 資料庫約束 | PR-3 冪等鍵 | T-02 |
-| INV-3 | 付款狀態只能 `pending → succeeded` 或 `pending → failed`；`succeeded`、`failed` 是終止狀態 | 資料庫約束（狀態值）+ 單元測試（轉換） | PR-2 狀態機（MVP 簡化） | T-02 / T-03 |
-| INV-4 | `succeeded` 的付款一定有 `psp_reference`，且 `psp_reference` 全表唯一 | 資料庫約束 | PR-5 假 PSP | T-03 |
+| INV-3 | 付款狀態只能 `pending → succeeded` 或 `pending → failed`；`succeeded`、`failed` 是終止狀態 | 資料庫約束（狀態值）+ 單元測試（轉換） | PR-2 狀態機（MVP 簡化） | T-02 / T-20 |
+| INV-4 | `succeeded` 的付款一定有 `psp_reference`，且 `psp_reference` 全表唯一 | 資料庫約束 | PR-5 假 PSP | T-20 |
 | INV-5 | 對帳與 agent 不修改 `payments`：執行前後的付款資料完全相同 | INV checker | PR-13「產生建議動作，不自動修改」 | T-04 |
 | INV-6 | 每筆差異恰好屬於一個類別；同一次對帳內 `(type, psp_reference)` 不重複；相同輸入重跑得到相同結果 | 資料庫約束 + 單元測試（重跑） | PR-13 差異分類 | T-04 |
 | INV-7 | 測試環境中，對帳找到的差異集合等於假 PSP 的標準答案（不多不少） | INV checker | PR-13 驗證項 | T-04 |
