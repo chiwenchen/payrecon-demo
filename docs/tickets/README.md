@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | [T-01](T-01.md) | 專案骨架、CI、`make up` | — | [#9](https://github.com/chiwenchen/payrecon-demo/pull/9) | 無 | C |
 | [T-02](T-02.md) | 建立付款與冪等 | — | [#11](https://github.com/chiwenchen/payrecon-demo/pull/11) | T-01 | A |
-| [T-03](T-03.md) | 假 PSP 與結算檔（可注入差異） | [#13](https://github.com/chiwenchen/payrecon-demo/issues/13) | — | T-02 | A |
+| [T-03](T-03.md) | 假 PSP 與結算檔（可注入差異） | [#13](https://github.com/chiwenchen/payrecon-demo/issues/13) | [#29](https://github.com/chiwenchen/payrecon-demo/pull/29) | T-02 | A |
 | [T-20](T-20.md) | api 向 PSP 請款、解析結算檔 | [#28](https://github.com/chiwenchen/payrecon-demo/issues/28) | — | T-03 | A |
 | [T-04](T-04.md) | 對帳引擎：缺結算、重複、金額不符 | [#14](https://github.com/chiwenchen/payrecon-demo/issues/14) | — | T-20 | A |
 | [T-05](T-05.md) | Admin panel：付款、對帳、差異 | [#15](https://github.com/chiwenchen/payrecon-demo/issues/15) | — | T-04 | B |
