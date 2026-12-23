@@ -23,18 +23,18 @@
 | 步驟 | 誰做 | 產出 | 通過條件 |
 |---|---|---|---|
 | 0. Ticket 文件 | Agent 寫，Ivan review | `docs/tickets/T-xx.md`（純文件 PR） | Ivan approve 並 merge |
-| 1. Ticket 草稿 | Agent 整理，Ivan 核准 | 開發 PR 建立；Ivan 讀票提問、給情境表與 INV 定義 | Ivan 在 PR 留言核准 |
+| 1. Ticket 草稿 | —（步驟 0 的 PR merge 即視為通過） | 開發 PR 建立後，Ivan 讀票提問、給情境表 | 步驟 0 merge |
 | 2. Spec | Agent | PR description 上半部 | Ivan 在 PR 留言核准 |
 | 3. 失敗測試 | Agent 草擬，Ivan 核准 | 測試 commit：空型別與函式 + 測試，跑出紅燈 | Ivan 確認紅的原因是**斷言失敗**，不是編譯或測試資料錯誤；留言記下鎖定的 commit SHA |
 | 4. Merge | Agent 實作，Ivan merge | 實作 commit + PR 下半部的差異與證據 | CI 綠、Ivan approve 並 merge |
 
-> **待 Ivan 決定**：步驟 0 的 ticket 文件已經包含 EARS 驗收條件，跟關卡 1「ticket 草稿」內容重疊。建議：步驟 0 merge 後視為關卡 1 通過，關卡 1 只剩「Ivan 讀票提問、給情境表」。
+> 步驟 0 的 ticket 文件已經包含 EARS 驗收條件，所以**步驟 0 merge 即視為關卡 1 通過**；之後關卡 1 只剩「Ivan 讀票提問、給情境表」，不需要再另外核准一次。
 
 ```mermaid
 flowchart TD
     s0[Agent 寫 docs/tickets/T-xx.md<br/>開純文件 PR] --> r0{Ivan review<br/>ticket 文件}
     r0 -- 提問 / 退回 --> s0
-    r0 -- approve + merge --> g1[關卡 1：ticket 草稿<br/>Ivan 讀票提問<br/>定情境表與 INV]
+    r0 -- approve + merge<br/>= 關卡 1 通過 --> g1[Ivan 讀票提問<br/>給情境表]
     g1 --> s2[Agent 開開發 PR<br/>description 上半部寫 spec]
     s2 --> g2{關卡 2：spec}
     g2 -- 退回 --> s2
@@ -57,8 +57,6 @@ flowchart TD
 - 不設 secrets，不加呼叫外部服務的 workflow；AI 呼叫只在本機手動執行（見 [ai-agent.md](ai-agent.md)）。
 
 ## 風險等級
-
-> **待 Ivan 確認**：v2.1 只說分 A/B/C 三級，以下定義是草案。
 
 | 等級 | 什麼情況 | Spec 要寫到什麼程度 | 證據 |
 |---|---|---|---|
