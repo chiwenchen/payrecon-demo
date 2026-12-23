@@ -8,7 +8,29 @@ export POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB POSTGRES_PORT
 
 LOCAL_DATABASE_URL = postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable
 
-.PHONY: test integration check fmt-check vet
+# The golang-migrate CLI, built with only the pgx v5 driver. Keep the version in step with go.mod.
+MIGRATE = go run -tags pgx5 github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1 \
+	-path migrations -database "pgx5$(patsubst postgres%,%,$(LOCAL_DATABASE_URL))"
+
+.PHONY: up down reset migrate-up migrate-down test integration check fmt-check vet
+
+# Returns once /healthz answers 200.
+up:
+	docker compose up -d --build --wait
+
+down:
+	docker compose down
+
+# Deletes all local data.
+reset:
+	docker compose down --volumes
+
+migrate-up:
+	@$(MIGRATE) up
+
+# Rolls back one migration.
+migrate-down:
+	@$(MIGRATE) down 1
 
 test:
 	go test -race ./...

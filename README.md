@@ -2,7 +2,26 @@
 
 含 AI agent 的支付對帳系統 demo。系統建立付款、向（假的）金流商 PSP 請款、每天拿 PSP 的結算檔跟內部紀錄對帳，找出差異；AI agent 讀每筆差異提出可能原因與建議處理，最後由人在 admin panel 決定接受或退回。
 
-> 狀態：文件階段，尚無程式碼。開發順序與進度見 [docs/tickets/README.md](docs/tickets/README.md)。
+> 狀態：專案骨架（T-01），還沒有付款與對帳功能。開發順序與進度見 [docs/tickets/README.md](docs/tickets/README.md)。
+
+## 快速開始
+
+需要 Docker、Go 與 make。
+
+```bash
+make up                               # 啟動 Postgres 與 api，/healthz 回 200 後結束
+curl -i http://localhost:8080/healthz
+make down                             # 停止，保留資料
+```
+
+| 指令 | 用途 |
+|---|---|
+| `make check` | gofmt 檢查、`go vet`、單元測試 |
+| `make integration` | 整合測試；沒有設定 `TEST_DATABASE_URL` 時會自動啟動 compose 的 Postgres |
+| `make migrate-up` / `make migrate-down` | 套用全部 migration / 退回一個（api 啟動時也會自動套用） |
+| `make reset` | 停止並**刪除本機資料庫的所有資料** |
+
+預設值可以直接用；要改 port 或帳密，把 `.env.example` 複製成 `.env` 再修改；api 的 port 用 `API_PORT` 設定（預設 8080）。帳密會直接放進連線 URL，請只用英文字母和數字。
 
 ## 目標
 
@@ -66,6 +85,8 @@ flowchart LR
 cmd/api/            付款 API + 對帳 + agent + admin panel
 cmd/fakepsp/        假 PSP
 cmd/eval/           agent eval runner
+internal/database/  Postgres 連線與 migration
+internal/httpapi/   HTTP 路由與 handler
 internal/money/     金額型別（int64 最小單位 + 幣別）
 internal/payment/   付款與狀態轉換
 internal/idem/      冪等鍵

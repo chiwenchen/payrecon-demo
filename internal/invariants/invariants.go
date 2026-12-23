@@ -3,6 +3,8 @@ package invariants
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -27,5 +29,11 @@ func All() []Invariant {
 
 // Run checks every invariant, even after one fails, and returns all failures.
 func Run(ctx context.Context, q Querier, list []Invariant) error {
-	return nil // TODO(T-01): implemented after gate 3.
+	var failures []error
+	for _, inv := range list {
+		if err := inv.Check(ctx, q); err != nil {
+			failures = append(failures, fmt.Errorf("%s (%s): %w", inv.ID, inv.Description, err))
+		}
+	}
+	return errors.Join(failures...)
 }
