@@ -53,7 +53,7 @@ make down                             # 停止，保留資料
 
 ```mermaid
 flowchart LR
-    client[客戶端 / demo 腳本] -->|POST /payments<br/>Idempotency-Key| api
+    client[客戶端 / demo 腳本] -->|POST /payments<br/>transaction_id| api
     subgraph app[api（單一 Go 程式）]
         api[付款 API]
         recon[對帳引擎]
@@ -88,8 +88,7 @@ cmd/eval/           agent eval runner
 internal/database/  Postgres 連線與 migration
 internal/httpapi/   HTTP 路由與 handler
 internal/money/     金額型別（int64 最小單位 + 幣別）
-internal/payment/   付款與狀態轉換
-internal/idem/      冪等鍵
+internal/payment/   付款、冪等與狀態轉換
 internal/psp/       PSP client 與結算檔解析
 internal/recon/     對帳引擎
 internal/ai/        provider 介面與實作、agent

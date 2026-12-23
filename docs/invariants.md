@@ -7,7 +7,7 @@ INV checker 放在 `internal/invariants`，每個整合情境跑完後對資料�
 | 編號 | 不變量 | 來源（舊 payrecon） | 首次出現 |
 |---|---|---|---|
 | INV-1 | 金額一律存 int64 最小單位加幣別；金額大於 0；幣別在支援清單內；不同幣別不能相加；任何路徑不用浮點數 | PR-1 Money | T-02 |
-| INV-2 | 同一個 `(merchant_id, idempotency_key)` 最多對應一筆付款 | PR-3 冪等鍵 | T-02 |
+| INV-2 | 同一個 `(merchant_id, transaction_id)` 最多對應一筆付款 | PR-3 冪等鍵 | T-02 |
 | INV-3 | 付款狀態只能 `pending → succeeded` 或 `pending → failed`；`succeeded`、`failed` 是終止狀態 | PR-2 狀態機（MVP 簡化） | T-02 / T-03 |
 | INV-4 | `succeeded` 的付款一定有 `psp_reference`，且 `psp_reference` 全表唯一 | PR-5 假 PSP | T-03 |
 | INV-5 | 對帳與 agent 不修改 `payments`：執行前後的付款資料完全相同 | PR-13「產生建議動作，不自動修改」 | T-04 |
@@ -15,6 +15,7 @@ INV checker 放在 `internal/invariants`，每個整合情境跑完後對資料�
 | INV-7 | 測試環境中，對帳找到的差異集合等於假 PSP 的標準答案（不多不少） | PR-13 驗證項 | T-04 |
 | INV-8 | 每一筆建議都對應一筆 `status=ok` 的 `ai_calls` 紀錄；每次 provider 呼叫都有紀錄 | 新增 | T-06 |
 | INV-9 | 差異狀態是 `resolved` 時一定有一筆人工決定紀錄；agent 流程不改差異狀態、類別與金額 | 新增 | T-06 |
+| INV-10 | 同一個 `(merchant_id, merchant_order_id)` 最多有一筆未失敗（`pending` 或 `succeeded`）的付款 | 新增 | T-02 |
 
 ## 沒有搬過來的舊設計
 

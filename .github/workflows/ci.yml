@@ -1,18 +1,17 @@
 # T-01: checks required before a PR can merge into main.
 # Uses no secrets and calls no external services.
+# There is no push trigger: merges made by GITHUB_TOKEN do not start workflows.
 name: ci
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   check:

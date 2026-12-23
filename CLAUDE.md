@@ -20,6 +20,10 @@
 
 寫 `docs/tickets/T-xx.md` 之前，如果已經有需要跟 Ivan 確認的問題，**先問，等回答後再寫**。不要寫完才在文末列「待 Ivan 決定」。撰寫途中發現新問題也一樣，先停下來問。
 
+## 每張票都要有「資料變更」
+
+`docs/tickets/T-xx.md` 與開發 PR 的 description 都要有這個段落：新增表（欄位、型別、主鍵、唯一約束、索引）、修改既有表（標出前後差異），沒有就寫「無」；並附循序圖，標出每一步寫入哪張表、改了哪些欄位。細則見 [docs/workflow.md](docs/workflow.md)。
+
 ## 測試與資料
 
 - 關卡 3 鎖定後，實作 PR 不能改 `test/scenarios`、`test/integration`、`internal/invariants` 與該 ticket 鎖定的測試；測試寫錯就開獨立的修測試 PR 給 Ivan 核准。
