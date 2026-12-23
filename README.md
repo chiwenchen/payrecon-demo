@@ -53,7 +53,7 @@ make down                             # 停止，保留資料
 
 ```mermaid
 flowchart LR
-    client[客戶端 / demo 腳本] -->|POST /payments<br/>transaction_id| api
+    client[客戶端 / demo 腳本] -->|POST /payments<br/>merchant_order_id| api
     subgraph app[api（單一 Go 程式）]
         api[付款 API]
         recon[對帳引擎]
@@ -76,7 +76,7 @@ flowchart LR
 |---|---|
 | [docs/workflow.md](docs/workflow.md) | Agent 與 Ivan 的分工、關卡與 PR 流程 |
 | [docs/ai-agent.md](docs/ai-agent.md) | AI agent 設計：provider 介面、結構化輸出、呼叫紀錄、測試與 eval |
-| [docs/invariants.md](docs/invariants.md) | 不變量（INV）草案 |
+| [docs/invariants.md](docs/invariants.md) | 不變量（INV）與各條的保證方式 |
 | [docs/tickets/README.md](docs/tickets/README.md) | Ticket 總表與依賴圖 |
 
 ## 預計目錄結構
