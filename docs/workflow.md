@@ -47,6 +47,14 @@ flowchart TD
     g4 -- approve --> m[自動 squash 合併]
 ```
 
+### Issue 與規格文件的分工
+
+- **Issue 管「有哪些事、做到哪」**：每張票一個 issue，放摘要、依賴、討論與優先順序，並用標籤分類（`feature`、`infra`、`config`、`mvp`）。
+- **`docs/tickets/T-xx.md` 放完整規格**：範圍、資料變更、驗收條件、情境表。規格要經 Ivan 在 PR 上 approve，修改紀錄也留在 git。
+- issue 只寫摘要並連到規格文件，不複製規格內容，避免兩邊不一致；有出入時以規格文件為準。
+- 開發 PR 的 description 第一行寫 `Closes #<issue 編號>`，合併時 issue 自動關閉。
+- 不需要規格的小事（例如工具設定）只開 issue。
+
 ### Draft PR 與 CI
 
 - 開發 PR 先開成 **draft**，到關卡 4 才轉為 ready for review。draft 不會開啟 auto-merge，所以 Ivan 在關卡 2、3 按 Approve 不會合併。
@@ -103,6 +111,8 @@ flowchart TD
 ## PR description 格式
 
 ```markdown
+Closes #<issue 編號>
+
 ## Spec（關卡 2 前寫好）
 - 風險等級：A / B / C
 - 要做什麼、不做什麼（對應 docs/tickets/T-xx.md）

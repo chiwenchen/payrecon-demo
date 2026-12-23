@@ -2,7 +2,7 @@
 
 含 AI agent 的支付對帳系統 demo。系統建立付款、向（假的）金流商 PSP 請款、每天拿 PSP 的結算檔跟內部紀錄對帳，找出差異；AI agent 讀每筆差異提出可能原因與建議處理，最後由人在 admin panel 決定接受或退回。
 
-> 狀態：專案骨架（T-01），還沒有付款與對帳功能。開發順序與進度見 [docs/tickets/README.md](docs/tickets/README.md)。
+> 狀態：可以建立與查詢付款，還沒有請款與對帳功能。開發順序與進度見 [docs/tickets/README.md](docs/tickets/README.md)。
 
 ## 快速開始
 
